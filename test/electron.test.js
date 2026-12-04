@@ -16,8 +16,24 @@ test('supports case insensitive Electron name', () => {
   equal(browserslist('Electron 1.1'), ['chrome 50'])
 })
 
+test('supports Electron major versions', () => {
+  equal(browserslist('electron 30'), ['chrome 124'])
+  equal(browserslist('electron 1'), [
+    'chrome 59',
+    'chrome 58',
+    'chrome 56',
+    'chrome 54',
+    'chrome 53',
+    'chrome 52',
+    'chrome 51',
+    'chrome 50',
+    'chrome 49'
+  ])
+})
+
 test('throws on unknown Electron version', () => {
   throws(() => browserslist('electron 0.19'), /Unknown version/)
+  throws(() => browserslist('electron 999'), /Unknown version/)
 })
 
 test('converts Electron to Chrome in ranges', () => {
@@ -37,9 +53,23 @@ test('supports patch versions in Electron ranges', () => {
   equal(browserslist('Electron 0.37.5-1.0.3'), ['chrome 49'])
 })
 
+test('supports Electron major versions in ranges', () => {
+  equal(browserslist('electron 30 - 32'), [
+    'chrome 128',
+    'chrome 126',
+    'chrome 124'
+  ])
+  equal(browserslist('electron 30.1 - 32'), [
+    'chrome 128',
+    'chrome 126',
+    'chrome 124'
+  ])
+})
+
 test('throws on unknown Electron range version', () => {
   throws(() => browserslist('electron 0.1-1.2'), /Unknown version/)
   throws(() => browserslist('electron 0.37-999'), /Unknown version/)
+  throws(() => browserslist('electron 999 - 1000'), /Unknown version/)
 })
 
 test('compares Electron range bounds as semver', () => {

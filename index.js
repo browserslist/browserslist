@@ -41,6 +41,15 @@ function normalizeElectron(version) {
   return versionToUse
 }
 
+function isElectronVersion(version) {
+  if (version.indexOf('.') === -1) {
+    return Object.keys(e2c).some(function (i) {
+      return parseInt(i) === parseInt(version)
+    })
+  }
+  return !!e2c[normalizeElectron(version)]
+}
+
 function nameMapper(name) {
   return function mapName(version) {
     return name + ' ' + version
@@ -997,10 +1006,10 @@ var QUERIES = {
       var toToUse = normalizeElectron(node.to)
       var from = parseFloat(node.from)
       var to = parseFloat(node.to)
-      if (!e2c[fromToUse]) {
+      if (!isElectronVersion(fromToUse)) {
         throw new BrowserslistError('Unknown version ' + from + ' of electron')
       }
-      if (!e2c[toToUse]) {
+      if (!isElectronVersion(toToUse)) {
         throw new BrowserslistError('Unknown version ' + to + ' of electron')
       }
       return Object.keys(e2c)
@@ -1100,13 +1109,17 @@ var QUERIES = {
     regexp: /^electron\s+([\d.]+)$/i,
     select: function (context, node) {
       var versionToUse = normalizeElectron(node.version)
-      var chrome = e2c[versionToUse]
-      if (!chrome) {
+      if (!isElectronVersion(versionToUse)) {
         throw new BrowserslistError(
           'Unknown version ' + node.version + ' of electron'
         )
       }
-      return ['chrome ' + chrome]
+      return Object.keys(e2c)
+        .filter(semverFilterLoose('>=', versionToUse))
+        .filter(semverFilterLoose('<=', versionToUse))
+        .map(function (i) {
+          return 'chrome ' + e2c[i]
+        })
     }
   },
   node_major_version: {
