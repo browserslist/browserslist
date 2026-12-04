@@ -604,9 +604,12 @@ function process(source, opts) {
 Queries can be a string `"> 1%, not dead"`
 or an array `['> 1%', 'not dead']`.
 
-If a query is missing, Browserslist will look for a config file.
-You can provide a `path` option (that can be a file) to find the config file
-relatively to it.
+In Node.js, if a query is missing, Browserslist will look for a config file.
+Use `path` to start that search from a specific file or directory.
+
+The client-side build does not search for config files. It accepts `path`
+for compatibility but ignores it. If you omit the query and provide `config`,
+the client-side build throws an error. Pass the queries directly instead.
 
 Options:
 
