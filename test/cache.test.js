@@ -68,4 +68,37 @@ test('does not use cache when ENV variable set', async () => {
   not.equal(result1, result2)
 })
 
+test('clears in-memory query and parse caches on clearCaches()', async () => {
+  await writeFile(CONFIG, 'ie 8', 'UTF-8')
+  let result1 = browserslist('browserslist config', { path: DIR })
+  equal(result1, ['ie 8'])
+
+  let parsed1 = browserslist.parse('ie 8')
+  ok(browserslist.parse('ie 8') === parsed1)
+
+  await writeFile(CONFIG, 'chrome 56', 'UTF-8')
+  browserslist.clearCaches()
+
+  let result2 = browserslist('browserslist config', { path: DIR })
+  equal(result2, ['chrome 56'])
+
+  let parsed2 = browserslist.parse('ie 8')
+  not.ok(parsed2 === parsed1)
+})
+
+test('bypasses already-cached query and parse entries when BROWSERSLIST_DISABLE_CACHE is set', () => {
+  let result1 = browserslist('ie 11')
+  let parsed1 = browserslist.parse('ie 11')
+
+  process.env.BROWSERSLIST_DISABLE_CACHE = '1'
+
+  let result2 = browserslist('ie 11')
+  let parsed2 = browserslist.parse('ie 11')
+
+  not.ok(result2 === result1)
+  equal(result2, result1)
+  not.ok(parsed2 === parsed1)
+  equal(parsed2, parsed1)
+})
+
 test.run()

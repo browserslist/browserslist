@@ -465,7 +465,9 @@ function browserslist(queries, opts) {
   }
 
   var cacheKey = JSON.stringify([queries, context])
-  if (cache.has(cacheKey)) return cache.get(cacheKey)
+  if (!env.env.BROWSERSLIST_DISABLE_CACHE && cache.has(cacheKey)) {
+    return cache.get(cacheKey)
+  }
 
   var result = uniq(resolve(queries, context)).sort(function (name1, name2) {
     name1 = name1.split(' ')
@@ -489,7 +491,9 @@ function browserslist(queries, opts) {
 
 function parseQueries(queries) {
   var cacheKey = JSON.stringify(queries)
-  if (parseCache.has(cacheKey)) return parseCache.get(cacheKey)
+  if (!env.env.BROWSERSLIST_DISABLE_CACHE && parseCache.has(cacheKey)) {
+    return parseCache.get(cacheKey)
+  }
   var result = parseWithoutCache(QUERIES, queries)
   if (!env.env.BROWSERSLIST_DISABLE_CACHE) {
     boundedCacheSet(parseCache, cacheKey, result)
@@ -558,7 +562,11 @@ browserslist.desktopNames = {
 // Aliases to work with joined versions like `ios_saf 7.0-7.1`
 browserslist.versionAliases = {}
 
-browserslist.clearCaches = env.clearCaches
+browserslist.clearCaches = function clearCaches() {
+  cache.clear()
+  parseCache.clear()
+  env.clearCaches.call(browserslist)
+}
 browserslist.parseConfig = env.parseConfig
 browserslist.readConfig = env.readConfig
 browserslist.findConfigFile = env.findConfigFile
