@@ -78,6 +78,24 @@ test('trims whitespaces', () => {
   })
 })
 
+test('allows arbitrary whitespaces between section names', () => {
+  equal(browserslist.parseConfig('[production  staging]\nie 11'), {
+    defaults: [],
+    production: ['ie 11'],
+    staging: ['ie 11']
+  })
+  equal(browserslist.parseConfig('[production   staging]\nie 11'), {
+    defaults: [],
+    production: ['ie 11'],
+    staging: ['ie 11']
+  })
+  equal(browserslist.parseConfig('[production\tstaging]\nie 11'), {
+    defaults: [],
+    production: ['ie 11'],
+    staging: ['ie 11']
+  })
+})
+
 test('returns undefined on no config', () => {
   equal(browserslist.findConfig(__dirname), undefined)
 })

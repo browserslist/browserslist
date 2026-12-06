@@ -407,7 +407,7 @@ module.exports = {
       })
       .forEach(function (line) {
         if (IS_SECTION.test(line)) {
-          sections = line.match(IS_SECTION)[1].trim().split(' ')
+          sections = line.match(IS_SECTION)[1].trim().split(/\s+/)
           sections.forEach(function (section) {
             if (result[section]) {
               throw new BrowserslistError(
