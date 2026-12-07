@@ -706,6 +706,7 @@ with [environment variables]:
 
   ```sh
   BROWSERSLIST_NOW=2023-10-31T00:00:00Z npx browserslist "last 6 years"
+  BROWSERSLIST_NOW=2023-10-31T00:00:00Z vite build
   ```
 
   This uses the installed browser data. It does not restore historical usage
