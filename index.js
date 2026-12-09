@@ -1072,7 +1072,7 @@ var QUERIES = {
     select: function (context, node) {
       var versionToUse = normalizeElectron(node.version)
       return Object.keys(e2c)
-        .filter(generateFilter(node.sign, versionToUse))
+        .filter(generateSemverFilter(node.sign, versionToUse))
         .map(function (i) {
           return 'chrome ' + e2c[i]
         })
