@@ -467,20 +467,41 @@ function browserslist(queries, opts) {
   var cacheKey = JSON.stringify([queries, context])
   if (cache.has(cacheKey)) return cache.get(cacheKey)
 
-  var result = uniq(resolve(queries, context)).sort(function (name1, name2) {
-    name1 = name1.split(' ')
-    name2 = name2.split(' ')
-    if (name1[0] === name2[0]) {
+  var result = uniq(resolve(queries, context))
+  if (result.length > 1) {
+    var keyed = result.map(function (name) {
+      var space = name.indexOf(' ')
       // assumptions on caniuse data
       // 1) version ranges never overlaps
       // 2) if version is not a range, it never contains `-`
-      var version1 = name1[1].split('-')[0]
-      var version2 = name2[1].split('-')[0]
-      return compareSemver(version2.split('.'), version1.split('.'))
-    } else {
-      return compare(name1[0], name2[0])
-    }
-  })
+      var end = name.indexOf(' ', space + 1)
+      var rest = end === -1 ? name.slice(space + 1) : name.slice(space + 1, end)
+      var dash = rest.indexOf('-')
+      if (dash !== -1) rest = rest.slice(0, dash)
+      var version = rest.indexOf('.') === -1 ? [rest] : rest.split('.')
+      return {
+        name: name,
+        browser: name.slice(0, space),
+        major: parseInt(version[0]),
+        minor: parseInt(version[1] || '0'),
+        patch: parseInt(version[2] || '0')
+      }
+    })
+    keyed.sort(function (a, b) {
+      if (a.browser === b.browser) {
+        return (
+          compare(b.major, a.major) ||
+          compare(b.minor, a.minor) ||
+          compare(b.patch, a.patch)
+        )
+      } else {
+        return compare(a.browser, b.browser)
+      }
+    })
+    result = keyed.map(function (item) {
+      return item.name
+    })
+  }
   if (!env.env.BROWSERSLIST_DISABLE_CACHE) {
     boundedCacheSet(cache, cacheKey, result)
   }
