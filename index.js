@@ -1120,7 +1120,7 @@ var QUERIES = {
   },
   opera_mini_all: {
     matches: [],
-    regexp: /(operamini|op_mini)\s+all/i,
+    regexp: /^(operamini|op_mini)\s+all$/i,
     select: function () {
       return ['op_mini all']
     }
@@ -1186,14 +1186,14 @@ var QUERIES = {
   },
   phantomjs_1_9: {
     matches: [],
-    regexp: /^phantomjs\s+1.9$/i,
+    regexp: /^phantomjs\s+1\.9$/i,
     select: function () {
       return ['safari 5']
     }
   },
   phantomjs_2_1: {
     matches: [],
-    regexp: /^phantomjs\s+2.1$/i,
+    regexp: /^phantomjs\s+2\.1$/i,
     select: function () {
       return ['safari 6']
     }
