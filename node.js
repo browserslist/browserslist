@@ -392,7 +392,7 @@ module.exports = {
   },
 
   parseConfig: function parseConfig(string) {
-    var result = { defaults: [] }
+    var result = {}
     var sections = ['defaults']
 
     string
@@ -418,10 +418,17 @@ module.exports = {
           })
         } else {
           sections.forEach(function (section) {
+            if (!result[section]) {
+              result[section] = []
+            }
             result[section].push(line)
           })
         }
       })
+
+    if (!result.defaults) {
+      result.defaults = []
+    }
 
     return result
   },

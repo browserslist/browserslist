@@ -71,6 +71,59 @@ test('throws on duplicate sections', () => {
   }, /Duplicate section test in Browserslist config/)
 })
 
+test('supports explicit defaults section', () => {
+  equal(browserslist.parseConfig('[defaults]\nie 10\n[test]\nie 11'), {
+    defaults: ['ie 10'],
+    test: ['ie 11']
+  })
+  equal(
+    browserslist.parseConfig(
+      '[production]\n> 0.5%, not dead\n\n[defaults]\nlast 2 versions'
+    ),
+    {
+      defaults: ['last 2 versions'],
+      production: ['> 0.5%', 'not dead']
+    }
+  )
+  equal(browserslist.parseConfig('[production defaults]\nie 10'), {
+    defaults: ['ie 10'],
+    production: ['ie 10']
+  })
+  equal(browserslist.parseConfig('[test]\nie 11'), {
+    defaults: [],
+    test: ['ie 11']
+  })
+})
+
+test('throws on duplicate defaults section', () => {
+  throws(() => {
+    browserslist.parseConfig('ie 10\n[defaults]\nie 11')
+  }, /Duplicate section defaults in Browserslist config/)
+  throws(() => {
+    browserslist.parseConfig('[defaults]\n[test]\nie 10\n[defaults]\nie 11')
+  }, /Duplicate section defaults in Browserslist config/)
+  throws(() => {
+    browserslist.parseConfig('[defaults]\nie 10\n[production defaults]\nie 11')
+  }, /Duplicate section defaults in Browserslist config/)
+})
+
+test('uses explicit defaults section as fallback env from .browserslistrc', () => {
+  let dir = mkdtempSync(join(tmpdir(), 'browserslist-'))
+  let file = join(dir, '.browserslistrc')
+  writeFileSync(file, '[production]\nie 10\n\n[defaults]\nie 11\n')
+  try {
+    equal(browserslist(undefined, { config: file, env: 'production' }), [
+      'ie 10'
+    ])
+    equal(browserslist(undefined, { config: file, env: 'development' }), [
+      'ie 11'
+    ])
+  } finally {
+    unlinkSync(file)
+    rmdirSync(dir)
+  }
+})
+
 test('trims whitespaces', () => {
   equal(browserslist.parseConfig('ie 9\n\n [ test] \n \n  > 1%\n'), {
     defaults: ['ie 9'],
