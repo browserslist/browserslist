@@ -104,4 +104,12 @@ test('normalizes versions in custom statistics', () => {
   equal(browserslist.coverage(browsers, 'my stats'), 4)
 })
 
+test('rejects invalid or prototype-key region names', () => {
+  throws(() => browserslist.coverage(['ie 9'], 'US!'), /Unknown region name/)
+  throws(
+    () => browserslist.coverage(['ie 9'], 'toString'),
+    /Unknown region name/
+  )
+})
+
 test.run()
