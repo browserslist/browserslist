@@ -354,7 +354,10 @@ module.exports = {
 
   loadCountry: function loadCountry(usage, country, data) {
     var code = country.replace(/[^\w-]/g, '')
-    if (!usage[code]) {
+    if (code !== country) {
+      throw new BrowserslistError('Unknown region name `' + country + '`.')
+    }
+    if (!Object.prototype.hasOwnProperty.call(usage, code)) {
       var compressed
       try {
         compressed = require('caniuse-lite/data/regions/' + code + '.js')
@@ -363,10 +366,10 @@ module.exports = {
       }
       var usageData = region(compressed)
       normalizeUsageData(usageData, data)
-      usage[country] = Object.create(null)
+      usage[code] = Object.create(null)
       for (var i in usageData) {
         for (var j in usageData[i]) {
-          usage[country][i + ' ' + j] = usageData[i][j]
+          usage[code][i + ' ' + j] = usageData[i][j]
         }
       }
     }

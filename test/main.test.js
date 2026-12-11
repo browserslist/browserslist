@@ -293,4 +293,12 @@ test('does not throw error on missing env', () => {
   )
 })
 
+test('deduplicates repeated union and filter clauses efficiently', () => {
+  let query =
+    Array(50).fill('> 0%').join(', ') +
+    ', ' +
+    Array(20).fill('not ie 11').join(', ')
+  equal(browserslist(query), browserslist('> 0%, not ie 11'))
+})
+
 test.run()

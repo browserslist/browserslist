@@ -81,9 +81,13 @@ function getMajorVersions(released, number) {
 }
 
 function uniq(array) {
+  var seen = new Set()
   var filtered = []
   for (var i = 0; i < array.length; i++) {
-    if (filtered.indexOf(array[i]) === -1) filtered.push(array[i])
+    if (!seen.has(array[i])) {
+      seen.add(array[i])
+      filtered.push(array[i])
+    }
   }
   return filtered
 }
@@ -358,7 +362,7 @@ function isSupported(flags, withPartial) {
 }
 
 function resolve(queries, context) {
-  return parseQueries(queries).reduce(function (result, node, index) {
+  var result = parseQueries(queries).reduce(function (set, node, index) {
     if (node.not && index === 0) {
       throw new BrowserslistError(
         'Write any browsers query (for instance, `defaults`) ' +
@@ -379,17 +383,31 @@ function resolve(queries, context) {
 
     if (!node.not && node.compose === 'or') {
       for (var i = 0; i < array.length; i++) {
-        result.push(array[i])
+        set.add(array[i])
       }
-      return result
+      return set
+    }
+
+    if (node.not) {
+      for (var k = 0; k < array.length; k++) {
+        set.delete(array[k])
+      }
+      return set
     }
 
     var filter = new Set(array)
-    var filterKeep = !node.not
-    return result.filter(function (j) {
-      return filter.has(j) === filterKeep
+    var next = new Set()
+    set.forEach(function (j) {
+      if (filter.has(j)) next.add(j)
     })
-  }, [])
+    return next
+  }, new Set())
+
+  var out = []
+  result.forEach(function (j) {
+    out.push(j)
+  })
+  return out
 }
 
 function prepareOpts(opts) {
@@ -467,7 +485,7 @@ function browserslist(queries, opts) {
   var cacheKey = JSON.stringify([queries, context])
   if (cache.has(cacheKey)) return cache.get(cacheKey)
 
-  var result = uniq(resolve(queries, context))
+  var result = resolve(queries, context)
   if (result.length > 1) {
     var keyed = result.map(function (name) {
       var space = name.indexOf(' ')
