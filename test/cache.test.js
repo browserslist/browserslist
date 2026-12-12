@@ -38,22 +38,22 @@ test('caches configuration but the cache is clearable', async () => {
 })
 
 test('evicts oldest entries once the in-memory cache is full', () => {
-  let first = browserslist('since 1990-01-01')
-  equal(browserslist('since 1990-01-01'), first)
+  let first = browserslist('since 1990')
+  equal(browserslist('since 1990'), first)
 
   // Fill the cache past its maximum so the first query is evicted
-  for (let day = 2; day <= 600; day++) {
-    browserslist('since 1990-01-' + day)
+  for (let year = 1991; year <= 2590; year++) {
+    browserslist('since ' + year)
   }
 
   // Evicted query is recomputed (new reference), same value
-  let recomputed = browserslist('since 1990-01-01')
+  let recomputed = browserslist('since 1990')
   not.ok(recomputed === first)
   equal(recomputed, first)
 
   // Recently cached query still returns the cached reference
-  let recent = browserslist('since 1990-01-600')
-  ok(browserslist('since 1990-01-600') === recent)
+  let recent = browserslist('since 2590')
+  ok(browserslist('since 2590') === recent)
 })
 
 test('does not use cache when ENV variable set', async () => {

@@ -667,9 +667,18 @@ function nodeQuery(context, node) {
 
 function sinceQuery(context, node) {
   var year = parseInt(node.year)
-  var month = parseInt(node.month || '01') - 1
+  var month = parseInt(node.month || '01')
   var day = parseInt(node.day || '01')
-  return filterByYear(Date.UTC(year, month, day, 0, 0, 0), context)
+  var date = Date.UTC(year, month - 1, day, 0, 0, 0)
+  var parsed = new Date(date)
+  // Date.UTC rolls out-of-range values into the next month or year, so
+  // `since 2025-02-31` would silently mean March 3 instead of an error
+  if (parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
+    throw new BrowserslistError(
+      'Invalid date in Browserslist query `' + node.query + '`'
+    )
+  }
+  return filterByYear(date, context)
 }
 
 function bbmTransform(bbmVersions) {
