@@ -1,5 +1,5 @@
 let { test } = require('uvu')
-let { equal } = require('uvu/assert')
+let { equal, throws } = require('uvu/assert')
 
 delete require.cache[require.resolve('..')]
 let browserslist = require('..')
@@ -60,6 +60,19 @@ test('allows arbitrary whitespaces', () => {
   equal(browserslist('since  1970'), ['ie 3', 'ie 2', 'ie 1', 'safari 1'])
   equal(browserslist('since\t2017-02'), ['ie 3', 'ie 2'])
   equal(browserslist('since   2017-02-10'), ['ie 3'])
+})
+
+test('throws on invalid dates instead of rolling over', () => {
+  throws(() => browserslist('since 2017-13'), /Invalid date/)
+  throws(() => browserslist('since 2017-00'), /Invalid date/)
+  throws(() => browserslist('since 2017-02-31'), /Invalid date/)
+  throws(() => browserslist('since 2017-02-29'), /Invalid date/)
+  throws(() => browserslist('since 2017-01-00'), /Invalid date/)
+  throws(() => browserslist('since 2017-01-32'), /Invalid date/)
+})
+
+test('accepts leap day in a leap year', () => {
+  equal(browserslist('since 2016-02-29'), ['ie 3', 'ie 2'])
 })
 
 test.run()
