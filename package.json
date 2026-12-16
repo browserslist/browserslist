@@ -41,10 +41,10 @@
     "test": "pnpm run /^test:/"
   },
   "dependencies": {
-    "baseline-browser-mapping": "^2.11.37",
-    "caniuse-lite": "^1.0.30001826",
-    "electron-to-chromium": "^1.5.486",
-    "node-releases": "^2.0.64",
+    "baseline-browser-mapping": "^2.11.44",
+    "caniuse-lite": "^1.0.30001833",
+    "electron-to-chromium": "^1.5.507",
+    "node-releases": "^2.0.69",
     "update-browserslist-db": "^1.4.0"
   },
   "devDependencies": {
@@ -53,12 +53,12 @@
     "@logux/oxc-configs": "^1.2.0",
     "@size-limit/preset-small-lib": "^14.3.0",
     "c8": "^12.0.0",
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^7.1.2",
     "eslint": "^9.39.5",
     "eslint-plugin-es5": "^1.5.0",
     "fs-extra": "^8.1.0",
     "nanospy": "^2.0.2",
-    "oxfmt": "^0.78.0",
+    "oxfmt": "^0.83.0",
     "size-limit": "^14.3.0",
     "uvu": "^0.5.6"
   },
