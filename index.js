@@ -153,7 +153,12 @@ function generateBrowserFilter(sign, version) {
       sign === '>' || sign === '>=' ? v.split('-')[1] || v : v.split('-')[0]
     // Non-numeric versions like `TP` or `all` never match an inequality
     if (!/^\d/.test(bound)) return false
-    var compared = compareSemver(bound.split('.'), version.split('.'))
+    // `15.6` in the data also covers `15.6.1`, so ignore parts it does not have
+    var parts = bound.split('.')
+    var compared = compareSemver(
+      parts,
+      version.split('.').slice(0, Math.max(parts.length, 2))
+    )
     switch (sign) {
       case '<':
         return compared < 0

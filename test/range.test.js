@@ -65,6 +65,11 @@ test('compares browser inequality bounds by version components', () => {
   equal(browserslist('ios <= 15.10'), ['ios_saf 15.6-15.8', 'ios_saf 15.0'])
 })
 
+test('keeps a browser when the bound has a patch version', () => {
+  equal(browserslist('ios >= 15.6.1'), ['ios_saf 16.0', 'ios_saf 15.6-15.8'])
+  equal(browserslist('ie >= 11.0.1'), ['ie 11'])
+})
+
 test('raises on an unknown browser', () => {
   throws(() => browserslist('unknown 4-7'), 'Unknown browser unknown')
 })
