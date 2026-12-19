@@ -142,6 +142,31 @@ function parseLatestFloat(v) {
   return parseFloat(v.split('-')[1] || v)
 }
 
+// Browser versions are not decimals: 13.52 is newer than 13.9, even though
+// parseFloat('13.52') is smaller than parseFloat('13.9'). Compare component
+// by component, keeping the joined-range ends generateFilter used: `>` and
+// `>=` test the last version of a range like `15.6-15.8`, `<` and `<=` the
+// first.
+function generateBrowserFilter(sign, version) {
+  return function (v) {
+    var bound =
+      sign === '>' || sign === '>=' ? v.split('-')[1] || v : v.split('-')[0]
+    // Non-numeric versions like `TP` or `all` never match an inequality
+    if (!/^\d/.test(bound)) return false
+    var compared = compareSemver(bound.split('.'), version.split('.'))
+    switch (sign) {
+      case '<':
+        return compared < 0
+      case '<=':
+        return compared <= 0
+      case '>':
+        return compared > 0
+      default:
+        return compared >= 0
+    }
+  }
+}
+
 function generateSemverFilter(sign, version) {
   version = version.split('.').map(parseSimpleInt)
   version[1] = version[1] || 0
@@ -1143,7 +1168,7 @@ var QUERIES = {
         )
       }
       return data.released
-        .filter(generateFilter(node.sign, version))
+        .filter(generateBrowserFilter(node.sign, version))
         .map(function (v) {
           return data.name + ' ' + v
         })

@@ -56,6 +56,15 @@ test('selects joined version when range starts inside it', () => {
   equal(browserslist('ios 15-15.7'), ['ios_saf 15.6-15.8', 'ios_saf 15.0'])
 })
 
+test('compares browser inequality bounds by version components', () => {
+  // 15.10 is newer than the joined 15.6-15.8 range, even though
+  // parseFloat('15.10') is smaller than parseFloat('15.6')
+  equal(browserslist('ios >= 15.10'), ['ios_saf 16.0'])
+  equal(browserslist('ios > 15.10'), ['ios_saf 16.0'])
+  equal(browserslist('ios < 15.10'), ['ios_saf 15.6-15.8', 'ios_saf 15.0'])
+  equal(browserslist('ios <= 15.10'), ['ios_saf 15.6-15.8', 'ios_saf 15.0'])
+})
+
 test('raises on an unknown browser', () => {
   throws(() => browserslist('unknown 4-7'), 'Unknown browser unknown')
 })
