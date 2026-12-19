@@ -117,6 +117,20 @@ test('returns error: `unknown browser query to get coverage`', async () => {
   )
 })
 
+test('returns error: `unknown region name to get coverage`', async () => {
+  is(
+    await err('--coverage=UK', 'ie 8'),
+    'browserslist: Unknown region name `UK`.\n'
+  )
+})
+
+test('returns error for unknown region in JSON coverage', async () => {
+  is(
+    await err('--json', '--coverage=US,UK', 'ie 8'),
+    'browserslist: Unknown region name `UK`.\n'
+  )
+})
+
 test('reads browserslist config', async () => {
   equal(await arr(CONF), ['ie 11', 'ie 10'])
 })

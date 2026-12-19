@@ -114,18 +114,24 @@ if (isArg('--help') || isArg('-h')) {
       process.stdout.write(browser + '\n')
     })
   } else if (areas) {
-    coverage = areas.map(function (area) {
-      var stats
-      if (area !== 'global') {
-        stats = area
-      } else if (opts.stats) {
-        stats = JSON.parse(fs.readFileSync(opts.stats))
-      }
-      var result = browserslist.coverage(browsers, stats)
-      var round = Math.round(result * 100) / 100.0
+    try {
+      coverage = areas.map(function (area) {
+        var stats
+        if (area !== 'global') {
+          stats = area
+        } else if (opts.stats) {
+          stats = JSON.parse(fs.readFileSync(opts.stats))
+        }
+        var result = browserslist.coverage(browsers, stats)
+        var round = Math.round(result * 100) / 100.0
 
-      return [area, round]
-    })
+        return [area, round]
+      })
+    } catch (e) {
+      // Unknown region name is a user typo, not a crash
+      if (e.name === 'BrowserslistError') error(e.message)
+      /* c8 ignore next */ throw e
+    }
 
     if (mode === 'coverage') {
       var prefix = 'These browsers account for '
