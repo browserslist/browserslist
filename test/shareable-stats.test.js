@@ -64,6 +64,33 @@ test('takes stats and queries from shareable config', async () => {
   equal(browserslist('extends browserslist-config-test2'), ['ie 11'])
 })
 
+test('takes shareable stats from path', async () => {
+  let path = join(__dirname, 'fixtures', 'stats-project')
+  let dir = join(path, 'node_modules', 'browserslist-config-test7')
+  mocked.push(path)
+  await ensureDir(dir)
+  await writeFile(
+    join(dir, 'browserslist-stats.json'),
+    JSON.stringify({ ie: { 8: 2, 11: 6 } })
+  )
+  equal(browserslist('> 5% in browserslist-config-test7 stats', { path }), [
+    'ie 11'
+  ])
+  equal(browserslist('cover 5% in browserslist-config-test7 stats', { path }), [
+    'ie 11'
+  ])
+})
+
+test('takes shareable stats without path', async () => {
+  await mock('browserslist-config-test1', undefined, {
+    dataByBrowser: { chrome: { 55: 4, 56: 6 } }
+  })
+  equal(
+    browserslist('> 5% in browserslist-config-test1 stats', { path: false }),
+    ['chrome 56']
+  )
+})
+
 test('ignores null usage value', async () => {
   await mock('browserslist-config-null-test', undefined, {
     chrome: { 90: 3, 999: null }

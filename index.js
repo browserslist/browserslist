@@ -1002,6 +1002,7 @@ var QUERIES = {
   popularity_in_config_stats: {
     matches: ['sign', 'popularity', 'config'],
     regexp: /^(>=?|<=?)\s*(\d+|\d+\.\d+|\.\d+)%\s+in\s+(\S+)\s+stats$/i,
+    needsPath: true,
     select: function (context, node) {
       var popularity = parseFloat(node.popularity)
       var usage = loadCustomUsage(context, node.config)
@@ -1037,6 +1038,7 @@ var QUERIES = {
   cover_config: {
     matches: ['coverage', 'config'],
     regexp: /^cover\s+(\d+|\d+\.\d+|\.\d+)%\s+in\s+(\S+)\s+stats$/i,
+    needsPath: true,
     select: coverQuery
   },
   supports: {
