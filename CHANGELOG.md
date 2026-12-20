@@ -2,6 +2,22 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 4.30.0
+
+- Added `browserslist.resolve()` to get config path (by @snoopuppy582).
+- Added `BROWSERSLIST_NOW` environment variable (by @wozhenbang2004).
+- Added Electron major support in `electron` queries (by @minilan677-netizen).
+- Added explicit `[defaults]` support in config (by @blueDaydreaming725).
+- Added error on invalid dates in `since` queries (by @RafuCyberSec).
+- Fixed `last 0 versions` query (by @bardrop-oss).
+- Fixed own stats after shareable stats queries (by @bardrop-oss).
+- Fixed `Opera Mini all` and `PhantomJS` queries (by @minilan677-netizen).
+- Fixed CLI stack trace for unknown coverage region (by @imharjot).
+- Fixed `loadCountry` cache key (by @qedix).
+- Fixed Electron version comparison in `>`, `<` queries (by @anlonely).
+- Fixed multiple whitespaces between config section names (by @farisbasha).
+- Improved performance (by @g4lb and @qedix).
+
 ## 4.29.6
 
 - Added error for misspelled config files (by @blueDaydreaming725).
