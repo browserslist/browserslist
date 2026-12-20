@@ -128,7 +128,6 @@ if (isArg('--help') || isArg('-h')) {
         return [area, round]
       })
     } catch (e) {
-      // Unknown region name is a user typo, not a crash
       if (e.name === 'BrowserslistError') error(e.message)
       /* c8 ignore next */ throw e
     }
