@@ -81,6 +81,16 @@ test('takes shareable stats from path', async () => {
   ])
 })
 
+test('takes shareable stats without path', async () => {
+  await mock('browserslist-config-test1', undefined, {
+    dataByBrowser: { chrome: { 55: 4, 56: 6 } }
+  })
+  equal(
+    browserslist('> 5% in browserslist-config-test1 stats', { path: false }),
+    ['chrome 56']
+  )
+})
+
 test('ignores null usage value', async () => {
   await mock('browserslist-config-null-test', undefined, {
     chrome: { 90: 3, 999: null }

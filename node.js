@@ -307,7 +307,7 @@ module.exports = {
     var stats = require(
       // Use forward slashes for module paths, also on Windows.
       require.resolve(path.posix.join(name, 'browserslist-stats.json'), {
-        paths: ['.', ctx.path]
+        paths: ctx.path ? ['.', ctx.path] : ['.']
       })
     )
     return normalizeStats(data, stats)
