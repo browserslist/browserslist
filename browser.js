@@ -14,11 +14,16 @@ module.exports = {
   },
 
   loadConfig: function loadConfig(opts) {
+    return module.exports.loadConfigWithSource(opts).queries
+  },
+
+  loadConfigWithSource: function loadConfigWithSource(opts) {
     if (opts.config) {
       throw new BrowserslistError(
         'Browserslist config are not supported in client-side build'
       )
     }
+    return {}
   },
 
   loadCountry: function loadCountry() {

@@ -167,6 +167,15 @@ declare namespace browserslist {
   ): Query[]
 
   /**
+   * Return selected browsers and the absolute path of the top-level config
+   * loaded when queries are omitted. The path is undefined without a file.
+   */
+  function resolve(
+    queries?: string | readonly string[] | null,
+    opts?: browserslist.Options
+  ): { browsers: string[]; configFile: string | undefined }
+
+  /**
    * Return queries for specific file inside the project.
    *
    * ```js

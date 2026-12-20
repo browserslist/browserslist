@@ -567,6 +567,22 @@ browserslist.parse = function (queries, opts) {
   return parseQueries(queries)
 }
 
+browserslist.resolve = function (queries, opts) {
+  opts = prepareOpts(opts)
+  var configFile
+
+  if (typeof queries === 'undefined' || queries === null) {
+    var config = env.loadConfigWithSource(opts)
+    queries = config.queries || browserslist.defaults
+    if (config.file) configFile = path.resolve(config.file)
+  }
+
+  return {
+    browsers: browserslist(queries, opts),
+    configFile: configFile
+  }
+}
+
 // Will be filled by Can I Use data below
 browserslist.cache = {}
 browserslist.data = {}

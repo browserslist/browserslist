@@ -755,6 +755,25 @@ const browsers = browserslist('> 1% in US')
 browserslist.coverage(browsers, 'US') //=> 83.1
 ```
 
+### `browserslist.resolve()`
+
+Returns selected browsers together with the config file used to load queries:
+
+```js
+browserslist.resolve(undefined, { path: './src/main.css' })
+//=> { browsers: ['ie 11'], configFile: '/project/.browserslistrc' }
+```
+
+It accepts the same queries and options as `browserslist()`. `configFile` is
+the absolute path of the top-level config read when queries are omitted.
+It is `undefined` for explicit queries, `BROWSERSLIST`, or when no file is found.
+If a file has no matching environment or defaults, its path is still returned
+even though the default queries are used.
+
+The path excludes extended configs, custom statistics and files loaded by
+explicit `browserslist config` queries. Call `browserslist.clearCaches()` when
+a watched config changes.
+
 ### `browserslist.loadConfig()`
 
 It is like calling `browserslist()`, but it returns config’s queries,
