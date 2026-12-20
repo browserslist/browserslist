@@ -340,15 +340,23 @@ module.exports = {
   },
 
   loadConfig: function loadConfig(opts) {
+    return module.exports.loadConfigWithSource(opts).queries
+  },
+
+  loadConfigWithSource: function loadConfigWithSource(opts) {
     if (process.env.BROWSERSLIST) {
-      return process.env.BROWSERSLIST
-    } else if (opts.config || process.env.BROWSERSLIST_CONFIG) {
-      var file = opts.config || process.env.BROWSERSLIST_CONFIG
-      return pickEnv(parsePackageOrReadConfig(file), opts)
-    } else if (opts.path) {
-      return pickEnv(module.exports.findConfig(opts.path), opts)
-    } else {
-      return undefined
+      return { queries: process.env.BROWSERSLIST }
+    }
+
+    var file = opts.config || process.env.BROWSERSLIST_CONFIG
+    if (!file && opts.path) {
+      file = module.exports.findConfigFile(opts.path)
+    }
+    if (!file) return {}
+
+    return {
+      queries: pickEnv(parsePackageOrReadConfig(file), opts),
+      file: file
     }
   },
 
@@ -410,7 +418,7 @@ module.exports = {
       })
       .forEach(function (line) {
         if (IS_SECTION.test(line)) {
-          sections = line.match(IS_SECTION)[1].trim().split(' ')
+          sections = line.match(IS_SECTION)[1].trim().split(/\s+/)
           sections.forEach(function (section) {
             if (result[section]) {
               throw new BrowserslistError(

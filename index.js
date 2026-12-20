@@ -118,33 +118,13 @@ function filterUsage(usage, sign, popularity) {
   })
 }
 
-function generateFilter(sign, version) {
-  if (sign === '>') {
-    return function (v) {
-      return parseLatestFloat(v) > parseLatestFloat(version)
-    }
-  } else if (sign === '>=') {
-    return function (v) {
-      return parseLatestFloat(v) >= parseLatestFloat(version)
-    }
-  } else if (sign === '<') {
-    return function (v) {
-      return parseFloat(v) < parseFloat(version)
-    }
-  } else {
-    return function (v) {
-      return parseFloat(v) <= parseFloat(version)
-    }
-  }
-}
-
 function parseLatestFloat(v) {
   return parseFloat(v.split('-')[1] || v)
 }
 
 // Browser versions are not decimals: 13.52 is newer than 13.9, even though
 // parseFloat('13.52') is smaller than parseFloat('13.9'). Compare component
-// by component, keeping the joined-range ends generateFilter used: `>` and
+// by component, keeping the joined-range ends: `>` and
 // `>=` test the last version of a range like `15.6-15.8`, `<` and `<=` the
 // first.
 function generateBrowserFilter(sign, version) {
@@ -595,6 +575,22 @@ browserslist.parse = function (queries, opts) {
   queries = prepareQueries(queries, opts)
   checkQueries(queries)
   return parseQueries(queries)
+}
+
+browserslist.resolve = function (queries, opts) {
+  opts = prepareOpts(opts)
+  var configFile
+
+  if (typeof queries === 'undefined' || queries === null) {
+    var config = env.loadConfigWithSource(opts)
+    queries = config.queries || browserslist.defaults
+    if (config.file) configFile = path.resolve(config.file)
+  }
+
+  return {
+    browsers: browserslist(queries, opts),
+    configFile: configFile
+  }
 }
 
 // Will be filled by Can I Use data below
@@ -1140,7 +1136,7 @@ var QUERIES = {
     select: function (context, node) {
       var versionToUse = normalizeElectron(node.version)
       return Object.keys(e2c)
-        .filter(generateFilter(node.sign, versionToUse))
+        .filter(generateSemverFilter(node.sign, versionToUse))
         .map(function (i) {
           return 'chrome ' + e2c[i]
         })

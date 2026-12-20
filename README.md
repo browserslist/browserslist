@@ -755,6 +755,15 @@ const browsers = browserslist('> 1% in US')
 browserslist.coverage(browsers, 'US') //=> 83.1
 ```
 
+### `browserslist.resolve()`
+
+Returns selected browsers together with the config file used to load queries:
+
+```js
+browserslist.resolve(undefined, { path: './src/main.css' })
+//=> { browsers: ['ie 11'], configFile: '/project/.browserslistrc' }
+```
+
 ### `browserslist.loadConfig()`
 
 It is like calling `browserslist()`, but it returns config’s queries,
