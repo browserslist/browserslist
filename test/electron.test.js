@@ -80,6 +80,11 @@ test('converts Electron versions to Chrome', () => {
   equal(browserslist('electron <= 0.21'), ['chrome 41', 'chrome 39'])
 })
 
+test('compares Electron minor versions numerically in inequalities', () => {
+  equal(browserslist('electron > 37.9 and chrome 138'), ['chrome 138'])
+  equal(browserslist('electron > 37.10 and chrome 138'), [])
+})
+
 test('ignores case in Electron versions', () => {
   equal(browserslist('Electron < 0.21'), ['chrome 39'])
 })
