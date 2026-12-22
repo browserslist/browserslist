@@ -482,6 +482,7 @@ function browserslist(queries, opts) {
   // Removing to avoid using context.path without marking query as needsPath
   if (needsPath) {
     context.path = opts.path
+    context.config = opts.config
   }
 
   env.oldDataWarning(browserslist.data)
@@ -1289,7 +1290,7 @@ var QUERIES = {
     regexp: /^browserslist\s+config$/i,
     needsPath: true,
     select: function (context) {
-      return browserslist(undefined, context)
+      return resolve(prepareQueries(undefined, context), context)
     }
   },
   extends: {
