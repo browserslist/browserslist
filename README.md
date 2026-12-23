@@ -668,7 +668,7 @@ These browsers account for 83.1% of all users in the US
 ```
 
 ```sh
-$ browserslist --coverage "> 1% in my stats"
+$ browserslist --coverage="my stats" "> 1% in my stats"
 These browsers account for 83.1% of all users in custom statistics
 ```
 

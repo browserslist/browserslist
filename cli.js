@@ -139,7 +139,9 @@ if (isArg('--help') || isArg('-h')) {
         var area = data[0]
         var round = data[1]
         var end = 'globally'
-        if (area && area !== 'global') {
+        if (area === 'my stats') {
+          end = 'in custom statistics'
+        } else if (area && area !== 'global') {
           end = 'in the ' + area.toUpperCase()
         } else if (opts.stats) {
           end = 'in custom statistics'
