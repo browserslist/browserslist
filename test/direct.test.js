@@ -48,6 +48,14 @@ test('supports Safari TP', () => {
   equal(browserslist('Safari TP'), ['safari TP'])
 })
 
+test('sorts Safari TP before other versions', () => {
+  equal(browserslist('safari 14, safari TP, safari 26.4'), [
+    'safari TP',
+    'safari 26.4',
+    'safari 14'
+  ])
+})
+
 test('supports Can I Use cutted versions', () => {
   is(browserslist('and_uc 10').length, 1)
 })

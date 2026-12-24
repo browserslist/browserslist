@@ -511,7 +511,7 @@ function browserslist(queries, opts) {
       return {
         name: name,
         browser: name.slice(0, space),
-        major: parseInt(version[0]),
+        major: rest === 'TP' ? Infinity : parseInt(version[0]),
         minor: parseInt(version[1] || '0'),
         patch: parseInt(version[2] || '0')
       }
