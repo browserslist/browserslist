@@ -309,4 +309,48 @@ test('allows up to ROOT', () => {
   equal(browserslist.findConfig(FILE), { defaults: ['ie 11', 'ie 10'] })
 })
 
+test('allows directories starting with .. inside ROOT', () => {
+  browserslist.clearCaches()
+  let root = mkdtempSync(join(tmpdir(), 'browserslist-root-'))
+  let sub = join(root, '..foo')
+  let nested = join(sub, 'bar')
+  let config = join(root, '.browserslistrc')
+  try {
+    mkdirSync(sub)
+    mkdirSync(nested)
+    writeFileSync(config, 'ie 11\n')
+    process.env.BROWSERSLIST_ROOT_PATH = root
+    equal(browserslist.findConfig(sub), { defaults: ['ie 11'] })
+    equal(browserslist.findConfig(nested), { defaults: ['ie 11'] })
+  } finally {
+    delete process.env.BROWSERSLIST_ROOT_PATH
+    rmdirSync(nested)
+    rmdirSync(sub)
+    unlinkSync(config)
+    rmdirSync(root)
+  }
+})
+
+test('stops at parent of ROOT when path is outside ROOT', () => {
+  browserslist.clearCaches()
+  let parent = mkdtempSync(join(tmpdir(), 'browserslist-parent-'))
+  let root = join(parent, 'root')
+  let sibling = join(parent, 'sibling')
+  let config = join(parent, '.browserslistrc')
+  try {
+    mkdirSync(root)
+    mkdirSync(sibling)
+    writeFileSync(config, 'ie 11\n')
+    process.env.BROWSERSLIST_ROOT_PATH = root
+    equal(browserslist.findConfig(parent), undefined)
+    equal(browserslist.findConfig(sibling), undefined)
+  } finally {
+    delete process.env.BROWSERSLIST_ROOT_PATH
+    rmdirSync(sibling)
+    rmdirSync(root)
+    unlinkSync(config)
+    rmdirSync(parent)
+  }
+})
+
 test.run()

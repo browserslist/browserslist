@@ -128,7 +128,12 @@ function eachParent(file, callback, cache) {
 function pathInRoot(p) {
   if (!process.env.BROWSERSLIST_ROOT_PATH) return true
   var rootPath = path.resolve(process.env.BROWSERSLIST_ROOT_PATH)
-  if (path.relative(rootPath, p).substring(0, 2) === '..') {
+  var relative = path.relative(rootPath, p)
+  if (
+    relative === '..' ||
+    relative.indexOf('..' + path.sep) === 0 ||
+    path.isAbsolute(relative)
+  ) {
     return false
   }
   return true
