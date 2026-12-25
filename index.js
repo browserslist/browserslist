@@ -1083,10 +1083,10 @@ var QUERIES = {
       var toToUse = normalizeElectron(node.to)
       var from = parseFloat(node.from)
       var to = parseFloat(node.to)
-      if (!isElectronVersion(fromToUse)) {
+      if (!context.ignoreUnknownVersions && !isElectronVersion(fromToUse)) {
         throw new BrowserslistError('Unknown version ' + from + ' of electron')
       }
-      if (!isElectronVersion(toToUse)) {
+      if (!context.ignoreUnknownVersions && !isElectronVersion(toToUse)) {
         throw new BrowserslistError('Unknown version ' + to + ' of electron')
       }
       return Object.keys(e2c)
@@ -1186,7 +1186,7 @@ var QUERIES = {
     regexp: /^electron\s+([\d.]+)$/i,
     select: function (context, node) {
       var versionToUse = normalizeElectron(node.version)
-      if (!isElectronVersion(versionToUse)) {
+      if (!context.ignoreUnknownVersions && !isElectronVersion(versionToUse)) {
         throw new BrowserslistError(
           'Unknown version ' + node.version + ' of electron'
         )
