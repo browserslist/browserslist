@@ -65,9 +65,9 @@ if (isArg('--help') || isArg('-h')) {
       continue
     }
 
-    var arg = args[i].split('=')
-    var name = arg[0]
-    var value = arg[1]
+    var eq = args[i].indexOf('=')
+    var name = eq === -1 ? args[i] : args[i].slice(0, eq)
+    var value = eq === -1 ? undefined : args[i].slice(eq + 1)
 
     if (value) value = value.replace(/^["']|["']$/g, '')
 
