@@ -28,6 +28,28 @@ test('uses package', async () => {
   equal(result, ['ie 11', 'ie 6'])
 })
 
+test('works with path: false', async () => {
+  await mock('browserslist-config-path-false', ['ie 11'])
+  let result = browserslist(['extends browserslist-config-path-false'], {
+    path: false
+  })
+  equal(result, ['ie 11'])
+})
+
+test('recursively imports configs with path: false', async () => {
+  await Promise.all([
+    mock('browserslist-config-path-false-a', [
+      'extends browserslist-config-path-false-b',
+      'ie 9'
+    ]),
+    mock('browserslist-config-path-false-b', ['ie 10'])
+  ])
+  let result = browserslist(['extends browserslist-config-path-false-a'], {
+    path: false
+  })
+  equal(result, ['ie 10', 'ie 9'])
+})
+
 if (parseInt(process.versions.node) >= 20) {
   test('uses ESM package', async () => {
     let dir = join(__dirname, '..', 'node_modules', 'browserslist-config-esm')
