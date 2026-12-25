@@ -117,6 +117,18 @@ test('keys shared config results by environment', async () => {
   }
 })
 
+test('keeps the cached query list separate from parse results', () => {
+  let query = 'ie 10, ie 11'
+  browserslist.parse(query).pop()
+  equal(browserslist.parse(query).length, 2)
+})
+
+test('does not resolve queries with edits to parsed nodes', () => {
+  let query = 'ie 10, ie 11'
+  browserslist.parse(query)[1].not = true
+  equal(browserslist(query), ['ie 11', 'ie 10'])
+})
+
 test('clearCaches clears the result cache', () => {
   let first = browserslist('ie 11')
   equal(browserslist('ie 11'), first)

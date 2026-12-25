@@ -580,7 +580,7 @@ browserslist.parse = function (queries, opts) {
   opts = prepareOpts(opts)
   queries = prepareQueries(queries, opts)
   checkQueries(queries)
-  return parseQueries(queries)
+  return parseQueries(queries).map(copyObject)
 }
 
 browserslist.resolve = function (queries, opts) {
