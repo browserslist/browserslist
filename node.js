@@ -280,7 +280,9 @@ module.exports = {
     if (!ctx.dangerousExtend && !process.env.BROWSERSLIST_DANGEROUS_EXTEND) {
       checkExtend(name)
     }
-    var queries = require(require.resolve(name, { paths: ['.', ctx.path] }))
+    var queries = require(
+      require.resolve(name, { paths: ctx.path ? ['.', ctx.path] : ['.'] })
+    )
     if (typeof queries === 'object' && queries !== null && queries.__esModule) {
       queries = queries.default
     }
