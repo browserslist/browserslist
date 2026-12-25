@@ -200,15 +200,16 @@ function parsePackage(file) {
 }
 
 function parsePackageOrReadConfig(file) {
-  if (file in parseConfigCache) {
-    return parseConfigCache[file]
+  var cacheKey = path.resolve(file)
+  if (cacheKey in parseConfigCache) {
+    return parseConfigCache[cacheKey]
   }
 
   var isPackage = path.basename(file) === 'package.json'
   var result = isPackage ? parsePackage(file) : module.exports.readConfig(file)
 
   if (!process.env.BROWSERSLIST_DISABLE_CACHE) {
-    parseConfigCache[file] = result
+    parseConfigCache[cacheKey] = result
   }
   return result
 }

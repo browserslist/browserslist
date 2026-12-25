@@ -425,6 +425,13 @@ function prepareOpts(opts) {
   return opts
 }
 
+function pickEnv(opts) {
+  if (typeof opts.env === 'string') return opts.env
+  if (env.env.BROWSERSLIST_ENV) return env.env.BROWSERSLIST_ENV
+  if (env.env.NODE_ENV) return env.env.NODE_ENV
+  return 'production'
+}
+
 function prepareQueries(queries, opts) {
   if (typeof queries === 'undefined' || queries === null) {
     var config = browserslist.loadConfig(opts)
@@ -493,7 +500,16 @@ function browserslist(queries, opts) {
     }
   }
 
-  var cacheKey = JSON.stringify([queries, context])
+  var cachePath
+  if (needsPath) {
+    cachePath = path.resolve
+      ? [
+          path.resolve('.'),
+          typeof opts.path === 'string' ? path.resolve(opts.path) : opts.path
+        ]
+      : ['.', opts.path]
+  }
+  var cacheKey = JSON.stringify([queries, context, cachePath, pickEnv(opts)])
   if (cache.has(cacheKey)) return cache.get(cacheKey)
 
   var result = resolve(queries, context)
@@ -623,7 +639,11 @@ browserslist.desktopNames = {
 // Aliases to work with joined versions like `ios_saf 7.0-7.1`
 browserslist.versionAliases = {}
 
-browserslist.clearCaches = env.clearCaches
+browserslist.clearCaches = function clearCaches() {
+  cache.clear()
+  parseCache.clear()
+  env.clearCaches.call(browserslist)
+}
 browserslist.parseConfig = env.parseConfig
 browserslist.readConfig = env.readConfig
 browserslist.findConfigFile = env.findConfigFile
