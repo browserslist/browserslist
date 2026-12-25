@@ -1,6 +1,14 @@
 delete require.cache[require.resolve('..')]
 
 let spawn = require('cross-spawn')
+let {
+  mkdirSync,
+  mkdtempSync,
+  rmdirSync,
+  unlinkSync,
+  writeFileSync
+} = require('fs')
+let { tmpdir } = require('os')
 let { join } = require('path')
 let { test } = require('uvu')
 let { is, equal, match } = require('uvu/assert')
@@ -187,6 +195,21 @@ test('supports JSON with coverage', async () => {
       `  "coverage": {\n    "US": ${ie8cov('US')}\n  }\n` +
       '}\n'
   )
+})
+
+test('reads browserslist config with = in option values', async () => {
+  let root = mkdtempSync(join(tmpdir(), 'browserslist-cli-'))
+  let dir = join(root, 'a=b')
+  let file = join(dir, 'browserslist')
+  mkdirSync(dir)
+  writeFileSync(file, '[a=b]\nie 9\n')
+  try {
+    equal(await arr(`--config="${file}"`, '--env=a=b'), ['ie 9'])
+  } finally {
+    unlinkSync(file)
+    rmdirSync(dir)
+    rmdirSync(root)
+  }
 })
 
 test('exits quietly when stdout is closed early', async () => {
