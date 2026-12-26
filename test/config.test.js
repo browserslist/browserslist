@@ -124,6 +124,38 @@ test('uses explicit defaults section as fallback env from .browserslistrc', () =
   }
 })
 
+test('supports sections named like Object.prototype members', () => {
+  let config = browserslist.parseConfig(
+    '[constructor]\nie 11\n[toString]\nie 10'
+  )
+  equal(config.constructor, ['ie 11'])
+  equal(config.defaults, [])
+  equal(config.toString, ['ie 10'])
+  let proto = browserslist.parseConfig('[__proto__]\nie 11')
+  equal(Object.prototype.hasOwnProperty.call(proto, '__proto__'), true)
+  equal(Object.getOwnPropertyDescriptor(proto, '__proto__').value, ['ie 11'])
+  throws(() => {
+    browserslist.parseConfig('[constructor]\nie 10\n[constructor]\nie 11')
+  }, /Duplicate section constructor in Browserslist config/)
+})
+
+test('falls back to defaults for env named like Object.prototype member', () => {
+  let dir = mkdtempSync(join(tmpdir(), 'browserslist-'))
+  let file = join(dir, '.browserslistrc')
+  writeFileSync(file, '[constructor]\nie 10\n\n[defaults]\nie 11\n')
+  try {
+    equal(browserslist(undefined, { config: file, env: 'constructor' }), [
+      'ie 10'
+    ])
+    equal(browserslist(undefined, { config: file, env: 'toString' }), [
+      'ie 11'
+    ])
+  } finally {
+    unlinkSync(file)
+    rmdirSync(dir)
+  }
+})
+
 test('trims whitespaces', () => {
   equal(browserslist.parseConfig('ie 9\n\n [ test] \n \n  > 1%\n'), {
     defaults: ['ie 9'],

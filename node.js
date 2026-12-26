@@ -146,8 +146,12 @@ function check(section) {
   }
 }
 
+function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key)
+}
+
 function pickEnv(config, opts) {
-  if (typeof config !== 'object') return config
+  if (typeof config !== 'object' || config === null) return config
 
   var name
   if (typeof opts.env === 'string') {
@@ -161,14 +165,16 @@ function pickEnv(config, opts) {
   }
 
   if (opts.throwOnMissing) {
-    if (name && name !== 'defaults' && !config[name]) {
+    if (name && name !== 'defaults' && !hasOwn(config, name)) {
       throw new BrowserslistError(
         'Missing config for Browserslist environment `' + name + '`'
       )
     }
   }
 
-  return config[name] || config.defaults
+  return hasOwn(config, name) && config[name]
+    ? config[name]
+    : config.defaults
 }
 
 function parsePackage(file) {
@@ -388,7 +394,7 @@ module.exports = {
 
   loadFeature: function loadFeature(features, name) {
     name = name.replace(/[^\w-]/g, '')
-    if (features[name]) return
+    if (hasOwn(features, name)) return
     var compressed
     try {
       compressed = require('caniuse-lite/data/features/' + name + '.js')
@@ -423,24 +429,36 @@ module.exports = {
         if (IS_SECTION.test(line)) {
           sections = line.match(IS_SECTION)[1].trim().split(/\s+/)
           sections.forEach(function (section) {
-            if (result[section]) {
+            if (hasOwn(result, section)) {
               throw new BrowserslistError(
                 'Duplicate section ' + section + ' in Browserslist config'
               )
             }
-            result[section] = []
+            // A plain assignment would set the prototype for `__proto__`
+            // instead of creating the section
+            Object.defineProperty(result, section, {
+              configurable: true,
+              enumerable: true,
+              value: [],
+              writable: true
+            })
           })
         } else {
           sections.forEach(function (section) {
-            if (!result[section]) {
-              result[section] = []
+            if (!hasOwn(result, section)) {
+              Object.defineProperty(result, section, {
+                configurable: true,
+                enumerable: true,
+                value: [],
+                writable: true
+              })
             }
             result[section].push(line)
           })
         }
       })
 
-    if (!result.defaults) {
+    if (!hasOwn(result, 'defaults')) {
       result.defaults = []
     }
 

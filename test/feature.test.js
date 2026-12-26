@@ -46,6 +46,11 @@ test('throw an error on wrong feature name from Can I Use', () => {
   )
 })
 
+test('throw an error on feature named like Object.prototype member', () => {
+  throws(() => browserslist('supports constructor'), /Unknown feature name/)
+  throws(() => browserslist('supports toString'), /Unknown feature name/)
+})
+
 test('selects browsers by feature', () => {
   browserslist.cache.rtcpeerconnection = {
     and_chr: { 81: 'y' },
