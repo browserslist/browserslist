@@ -175,6 +175,18 @@ test('supports custom stats in coverage', async () => {
   )
 })
 
+test('supports `my stats` in coverage', async () => {
+  process.env.BROWSERSLIST_STATS = join(__dirname, 'fixtures/stats.json')
+  try {
+    is(
+      await out('--coverage=my stats', '> 5% in my stats'),
+      'These browsers account for 15.7% of all users in custom statistics\n'
+    )
+  } finally {
+    delete process.env.BROWSERSLIST_STATS
+  }
+})
+
 test('shows Browserslist error', async () => {
   is(
     await err({ cwd: join(__dirname, 'fixtures', 'wrong1') }),
