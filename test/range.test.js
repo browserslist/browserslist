@@ -56,6 +56,11 @@ test('selects joined version when range starts inside it', () => {
   equal(browserslist('ios 15-15.7'), ['ios_saf 15.6-15.8', 'ios_saf 15.0'])
 })
 
+test('compares range bounds by version components', () => {
+  equal(browserslist('android 4.4.3-4.4.4'), ['android 4.4.3-4.4.4'])
+  equal(browserslist('android 4.4.4-37'), ['android 37', 'android 4.4.3-4.4.4'])
+})
+
 test('raises on an unknown browser', () => {
   throws(() => browserslist('unknown 4-7'), 'Unknown browser unknown')
 })

@@ -1134,10 +1134,16 @@ var QUERIES = {
     regexp: /^(\w+)\s+([\d.]+)\s*-\s*([\d.]+)$/i,
     select: function (context, node) {
       var data = checkName(node.browser, context)
-      var from = parseFloat(normalizeVersion(data, node.from) || node.from)
-      var to = parseFloat(normalizeVersion(data, node.to) || node.to)
+      var from = (normalizeVersion(data, node.from) || node.from).split('-')[0]
+      var to = (normalizeVersion(data, node.to) || node.to).split('-')[0]
       function filter(v) {
-        return parseLatestFloat(v) >= from && parseFloat(v) <= to
+        if (!/^\d/.test(v)) return false
+        var first = v.split('-')[0]
+        var last = v.split('-')[1] || v
+        return (
+          compareSemver(last.split('.'), from.split('.')) >= 0 &&
+          compareSemver(first.split('.'), to.split('.')) <= 0
+        )
       }
       return data.released.filter(filter).map(nameMapper(data.name))
     }
