@@ -1065,10 +1065,11 @@ var QUERIES = {
     matches: ['supportType', 'feature'],
     regexp: /^(?:(fully|partially)\s+)?supports\s+([\w-]+)$/i,
     select: function (context, node) {
-      env.loadFeature(browserslist.cache, node.feature)
+      var feature = node.feature.toLowerCase()
+      env.loadFeature(browserslist.cache, feature)
       var supportType = node.supportType && node.supportType.toLowerCase()
       var withPartial = supportType !== 'fully'
-      var features = browserslist.cache[node.feature]
+      var features = browserslist.cache[feature]
       var result = []
       for (var name in features) {
         var data = byName(name, context)

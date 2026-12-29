@@ -39,6 +39,11 @@ test('load features from Can I Use', () => {
   is(browserslist('supports objectrtc').length > 0, true)
 })
 
+test('loads features from Can I Use case insensitive', () => {
+  browserslist.data = originData
+  equal(browserslist('supports ObjectRTC'), browserslist('supports objectrtc'))
+})
+
 test('throw an error on wrong feature name from Can I Use', () => {
   throws(
     () => browserslist('supports wrong-feature-name'),
@@ -118,6 +123,11 @@ test('is case insensitive', () => {
   equal(browserslist('FULLY SUPPORTS rtcpeerconnection'), [
     'and_chr 81',
     'chrome 82'
+  ])
+  equal(browserslist('supports RTCPeerConnection'), [
+    'and_chr 81',
+    'chrome 82',
+    'chrome 81'
   ])
 })
 
