@@ -973,7 +973,9 @@ var QUERIES = {
         options.widelyAvailableOnDate = node.date
       } else if (availability === 'newly') {
         var date = new Date(getNow(context))
-        options.widelyAvailableOnDate = date.setMonth(date.getMonth() + 30)
+        options.widelyAvailableOnDate = date.setUTCMonth(
+          date.getUTCMonth() + 30
+        )
       } else if (context.now !== undefined) {
         options.widelyAvailableOnDate = context.now
       }

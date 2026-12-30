@@ -108,4 +108,25 @@ test('uses the reference date for Baseline unless a date or year is given', () =
   equal(browserslist('baseline 2020'), explicitYear)
 })
 
+test('uses UTC for newly available Baseline dates', () => {
+  let originalZone = process.env.TZ
+  process.env.BROWSERSLIST_NOW = '2021-09-01T00:00:00Z'
+  try {
+    for (let zone of ['UTC', 'America/Los_Angeles', 'Asia/Tokyo']) {
+      process.env.TZ = zone
+      browserslist.clearCaches()
+      equal(
+        browserslist('baseline newly available'),
+        browserslist('baseline widely available on 2024-03-01')
+      )
+    }
+  } finally {
+    if (originalZone === undefined) {
+      delete process.env.TZ
+    } else {
+      process.env.TZ = originalZone
+    }
+  }
+})
+
 test.run()
