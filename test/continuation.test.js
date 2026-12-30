@@ -12,6 +12,20 @@ test('continues intersections between query-array entries', () => {
   equal(browserslist(['ie >= 6 AND\t', '\tie <= 7']), ['ie 7', 'ie 6'])
 })
 
+test('keeps a continuation open across indented blank lines', () => {
+  let lines = ['ie >= 6 and', '  ', '\t', 'ie <= 7', 'ie 11']
+  equal(browserslist(lines), ['ie 11', 'ie 7', 'ie 6'])
+  equal(
+    browserslist.parse(lines),
+    browserslist.parse('ie >= 6 and ie <= 7, ie 11')
+  )
+})
+
+test('continues unions past whitespace-only entries', () => {
+  equal(browserslist(['ie 6 or', ' ', 'ie 7']), ['ie 7', 'ie 6'])
+  equal(browserslist(['ie 6,', '\t', 'ie 7']), ['ie 7', 'ie 6'])
+})
+
 test('continues explicit unions between query-array entries', () => {
   equal(browserslist(['ie 6 or', 'ie 7']), ['ie 7', 'ie 6'])
   equal(browserslist(['ie 6 OR\t', 'ie 7']), ['ie 7', 'ie 6'])
@@ -35,6 +49,7 @@ test('rejects incomplete and malformed continuations', () => {
     ['ie 6 and'],
     ['ie 6 or'],
     ['ie 6 and', ''],
+    ['ie 6 and', '  '],
     ['ie 6 and', 'or ie 7'],
     ['ie 6 and or', 'ie 7'],
     ['ie 6,'],

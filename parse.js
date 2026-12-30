@@ -154,7 +154,7 @@ module.exports = function parse(all, queries) {
   var blocks = []
   var pending = []
   queries.forEach(function (block) {
-    if (block.length === 0) return
+    if (block.length === 0 || (pending.length && !block.trim())) return
     pending.push(block)
     if (endsWithOperator(block)) return
     blocks.push(pending.join('\n'))
