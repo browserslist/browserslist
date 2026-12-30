@@ -9,6 +9,13 @@ module.exports = {
     )
   },
 
+  loadStat: function loadStat() {
+    throw new BrowserslistError(
+      'Sharable statistics are not supported ' +
+        'in client-side build of Browserslist'
+    )
+  },
+
   getStat: function getStat(opts) {
     return opts.stats
   },
