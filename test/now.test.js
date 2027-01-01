@@ -108,6 +108,18 @@ test('uses the reference date for Baseline unless a date or year is given', () =
   equal(browserslist('baseline 2020'), explicitYear)
 })
 
+test('keeps newly available versions until the next Baseline change', () => {
+  process.env.BROWSERSLIST_NOW = '2021-08-31'
+  is(browserslist('baseline newly available').includes('edge 89'), true)
+  process.env.BROWSERSLIST_NOW = '2021-09-02'
+  is(browserslist('baseline newly available').includes('edge 89'), false)
+})
+
+test('includes pre-Baseline versions before the first change', () => {
+  process.env.BROWSERSLIST_NOW = '2015-07-28'
+  equal(browserslist('baseline newly available'), browserslist('baseline 2014'))
+})
+
 test('uses UTC for newly available Baseline dates', () => {
   let originalZone = process.env.TZ
   process.env.BROWSERSLIST_NOW = '2021-09-01T00:00:00Z'

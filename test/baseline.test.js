@@ -1,4 +1,4 @@
-let { getCompatibleVersions } = require('baseline-browser-mapping')
+let { getCompatibleVersions, getTimeline } = require('baseline-browser-mapping')
 let { test } = require('uvu')
 let { is, equal, throws } = require('uvu/assert')
 
@@ -50,19 +50,17 @@ test('Widely available versions from baseline-browser-mapping appear in browsers
   )
 })
 
-//Test Newly and Widely on date
-let date30MonthsFromNow = new Date(
-  new Date().setMonth(new Date().getMonth() + 30)
-)
-  .toISOString()
-  .slice(0, 10)
 let browserslistBaselineNewly = browserslist('baseline newly available')
-let browserslistBaselineWidelyByDate = browserslist(
-  `baseline widely available on ${date30MonthsFromNow}`
-)
 
-test('Newly available today and Widely available 30 months from now match', () => {
-  equal(browserslistBaselineNewly, browserslistBaselineWidelyByDate)
+test('Newly available matches the latest change for each core browser', () => {
+  let timeline = getTimeline({ groupBy: 'browser' })
+  let queries = Object.keys(timeline).map(browser => {
+    let versions = timeline[browser].filter(
+      v => Date.parse(v.date) <= Date.now()
+    )
+    return `${nameMapping[browser]} >= ${versions.pop().version}`
+  })
+  equal(browserslistBaselineNewly, browserslist(queries))
 })
 
 // Test year and downstream inclusion
