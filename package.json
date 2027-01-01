@@ -41,11 +41,11 @@
     "test": "pnpm run /^test:/"
   },
   "dependencies": {
-    "baseline-browser-mapping": "^2.11.45",
+    "baseline-browser-mapping": "^2.11.46",
     "caniuse-lite": "^1.0.30001835",
-    "electron-to-chromium": "^1.5.513",
-    "node-releases": "^2.0.70",
-    "update-browserslist-db": "^1.4.0"
+    "electron-to-chromium": "^1.5.517",
+    "node-releases": "^2.0.72",
+    "update-browserslist-db": "^1.4.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
@@ -58,7 +58,7 @@
     "eslint-plugin-es5": "^1.5.0",
     "fs-extra": "^8.1.0",
     "nanospy": "^2.0.2",
-    "oxfmt": "^0.83.0",
+    "oxfmt": "^0.85.0",
     "size-limit": "^14.3.0",
     "uvu": "^0.5.6"
   },
