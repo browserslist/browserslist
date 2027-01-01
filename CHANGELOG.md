@@ -2,6 +2,20 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 4.30.1
+
+- Fixed `baseline newly available` query at the end of the month.
+- Fixed time zone in `baseline newly available` query (by @karthikodes).
+- Fixed stale cache after working directory or env changes (by @leninworld).
+- Fixed shareable stats loading from `path` option (by @imharjot).
+- Fixed `extends` queries with `path: false` (by @cosmoh8sgrass).
+- Fixed `ignoreUnknownVersions` in `electron` queries (by @bardrop-oss).
+- Fixed version comparison in range queries (by @qodelicious).
+- Fixed case-insensitive feature names in `supports` queries (by @SupremusMA).
+- Fixed blank lines after `and`, `or`, and `,` in query arrays (by @tryu-ai).
+- Fixed Safari TP sorting (by @DaniilPak).
+- Fixed CLI options with `=` in value (by @ZhenyangZent).
+
 ## 4.30.0
 
 - Added `browserslist.resolve()` to get config path (by @snoopuppy582).
