@@ -22,6 +22,12 @@ function useDates() {
   }
 }
 
+function minEdge(query) {
+  return browserslist(query)
+    .filter(browser => browser.startsWith('edge '))
+    .pop()
+}
+
 test.after.each(() => {
   delete process.env.BROWSERSLIST_NOW
   browserslist.data = originData
@@ -110,15 +116,14 @@ test('uses the reference date for Baseline unless a date or year is given', () =
 
 test('uses UTC for newly available Baseline dates', () => {
   let originalZone = process.env.TZ
-  process.env.BROWSERSLIST_NOW = '2021-09-01T00:00:00Z'
   try {
     for (let zone of ['UTC', 'America/Los_Angeles', 'Asia/Tokyo']) {
       process.env.TZ = zone
       browserslist.clearCaches()
-      equal(
-        browserslist('baseline newly available'),
-        browserslist('baseline widely available on 2024-03-01')
-      )
+      process.env.BROWSERSLIST_NOW = '2021-09-01T23:59:59Z'
+      is(minEdge('baseline newly available'), 'edge 89')
+      process.env.BROWSERSLIST_NOW = '2021-09-02T00:00:00Z'
+      is(minEdge('baseline newly available'), 'edge 93')
     }
   } finally {
     if (originalZone === undefined) {
@@ -126,6 +131,35 @@ test('uses UTC for newly available Baseline dates', () => {
     } else {
       process.env.TZ = originalZone
     }
+  }
+})
+
+test('does not skip newly available Baseline dates at the end of month', () => {
+  let expected = {
+    '2021-08-29': 'edge 89',
+    '2021-08-30': 'edge 89',
+    '2021-08-31': 'edge 89',
+    '2021-09-01': 'edge 89',
+    '2021-09-02': 'edge 93'
+  }
+  for (let day in expected) {
+    process.env.BROWSERSLIST_NOW = day
+    for (let suffix of ['', ' with downstream', ' including kaios']) {
+      is(minEdge('baseline newly available' + suffix), expected[day], day)
+    }
+  }
+})
+
+test('selects all versions as newly available before Baseline', () => {
+  for (let day of ['1970-01-01', '2015-07-28']) {
+    process.env.BROWSERSLIST_NOW = day
+    is(minEdge('baseline newly available'), 'edge 12')
+    is(
+      browserslist('baseline newly available with downstream').includes(
+        'opera 9'
+      ),
+      true
+    )
   }
 })
 

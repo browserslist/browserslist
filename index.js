@@ -13,6 +13,7 @@ var YEAR = 365.259641 * 24 * 60 * 60 * 1000
 var ANDROID_EVERGREEN_FIRST = '37'
 var OP_MOB_BLINK_FIRST = 14
 var FIREFOX_ESR_VERSION = '153'
+var BEFORE_BASELINE = '2015-01-01'
 
 // Helpers
 
@@ -727,6 +728,22 @@ function sinceQuery(context, node) {
   return filterByYear(date, context)
 }
 
+function getBaselineVersions(options, newlyTime) {
+  if (newlyTime === undefined) return bbm.getCompatibleVersions(options)
+
+  var events = bbm.getTimeline(options).filter(function (event) {
+    return Date.parse(event.date) <= newlyTime
+  })
+  if (events.length > 0) return events[events.length - 1].browsers
+
+  return bbm.getCompatibleVersions({
+    includeDownstreamBrowsers: options.includeDownstreamBrowsers,
+    includeKaiOS: options.includeKaiOS,
+    suppressWarnings: true,
+    widelyAvailableOnDate: BEFORE_BASELINE
+  })
+}
+
 function bbmTransform(bbmVersions) {
   var browsers = {
     chrome: 'chrome',
@@ -965,17 +982,16 @@ var QUERIES = {
       var options = {
         includeDownstreamBrowsers: !!node.downstream,
         includeKaiOS: !!node.kaios,
+        listAllBrowsers: true,
         suppressWarnings: true
       }
+      var newlyTime
       if (node.year) {
         options.targetYear = node.year
       } else if (node.date) {
         options.widelyAvailableOnDate = node.date
       } else if (availability === 'newly') {
-        var date = new Date(getNow(context))
-        options.widelyAvailableOnDate = date.setUTCMonth(
-          date.getUTCMonth() + 30
-        )
+        newlyTime = getNow(context)
       } else if (context.now !== undefined) {
         options.widelyAvailableOnDate = context.now
       }
@@ -986,16 +1002,16 @@ var QUERIES = {
         // refuses to return it alone, so take KaiOS from the downstream list
         // and everything else from the core one
         options.includeDownstreamBrowsers = true
-        var downstream = bbm.getCompatibleVersions(options)
+        var downstream = getBaselineVersions(options, newlyTime)
         options.includeDownstreamBrowsers = false
         options.includeKaiOS = false
-        baselineVersions = bbm.getCompatibleVersions(options).concat(
+        baselineVersions = getBaselineVersions(options, newlyTime).concat(
           downstream.filter(function (version) {
             return version.browser === 'kai_os'
           })
         )
       } else {
-        baselineVersions = bbm.getCompatibleVersions(options)
+        baselineVersions = getBaselineVersions(options, newlyTime)
       }
       return resolve(bbmTransform(baselineVersions), context)
     }

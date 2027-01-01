@@ -50,19 +50,14 @@ test('Widely available versions from baseline-browser-mapping appear in browsers
   )
 })
 
-//Test Newly and Widely on date
-let date30MonthsFromNow = new Date(
-  new Date().setMonth(new Date().getMonth() + 30)
-)
-  .toISOString()
-  .slice(0, 10)
+// Test Newly available
 let browserslistBaselineNewly = browserslist('baseline newly available')
-let browserslistBaselineWidelyByDate = browserslist(
-  `baseline widely available on ${date30MonthsFromNow}`
-)
 
-test('Newly available today and Widely available 30 months from now match', () => {
-  equal(browserslistBaselineNewly, browserslistBaselineWidelyByDate)
+test('Newly available today and Widely available 30 months later match', () => {
+  process.env.BROWSERSLIST_NOW = '2023-01-15T12:00:00Z'
+  let newly = browserslist('baseline newly available')
+  delete process.env.BROWSERSLIST_NOW
+  equal(newly, browserslist('baseline widely available on 2025-07-15'))
 })
 
 // Test year and downstream inclusion
