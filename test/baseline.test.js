@@ -145,6 +145,37 @@ test('Throws an error when "newly available on YYYY-MM-DD" is used', () => {
   }, /Using newly available with a date is not supported/)
 })
 
+test('Throws on invalid dates in "widely available on YYYY-MM-DD"', () => {
+  throws(
+    () => browserslist('baseline widely available on 2024-13-01'),
+    /Invalid date/
+  )
+  throws(
+    () => browserslist('baseline widely available on 2024-00-01'),
+    /Invalid date/
+  )
+  throws(
+    () => browserslist('baseline widely available on 2024-01-00'),
+    /Invalid date/
+  )
+  throws(
+    () => browserslist('baseline widely available on 2024-02-31'),
+    /Invalid date/
+  )
+  throws(
+    () => browserslist('baseline widely available on 2023-02-29'),
+    /Invalid date/
+  )
+  throws(
+    () => browserslist('baseline widely available on 2024-04-31'),
+    /Invalid date/
+  )
+})
+
+test('Accepts leap day in "widely available on YYYY-MM-DD"', () => {
+  is(browserslist('baseline widely available on 2024-02-29').length > 0, true)
+})
+
 // Test case insensitivity
 test('Treats "newly available" as case insensitive', () => {
   equal(browserslist('BASELINE NEWLY AVAILABLE'), browserslistBaselineNewly)
