@@ -712,20 +712,24 @@ function nodeQuery(context, node) {
   return ['node ' + matched[matched.length - 1]]
 }
 
+function parseUtcDate(year, month, day, query) {
+  var date = Date.UTC(year, month - 1, day, 0, 0, 0)
+  var parsed = new Date(date)
+  // Date.UTC rolls out-of-range values into the next month or year, so
+  // `2025-02-31` would silently mean March 3 instead of an error
+  if (parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
+    throw new BrowserslistError(
+      'Invalid date in Browserslist query `' + query + '`'
+    )
+  }
+  return date
+}
+
 function sinceQuery(context, node) {
   var year = parseInt(node.year)
   var month = parseInt(node.month || '01')
   var day = parseInt(node.day || '01')
-  var date = Date.UTC(year, month - 1, day, 0, 0, 0)
-  var parsed = new Date(date)
-  // Date.UTC rolls out-of-range values into the next month or year, so
-  // `since 2025-02-31` would silently mean March 3 instead of an error
-  if (parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
-    throw new BrowserslistError(
-      'Invalid date in Browserslist query `' + node.query + '`'
-    )
-  }
-  return filterByYear(date, context)
+  return filterByYear(parseUtcDate(year, month, day, node.query), context)
 }
 
 function getBaselineVersions(options, newlyTime) {
@@ -989,6 +993,13 @@ var QUERIES = {
       if (node.year) {
         options.targetYear = node.year
       } else if (node.date) {
+        var parts = node.date.split('-')
+        parseUtcDate(
+          parseInt(parts[0]),
+          parseInt(parts[1]),
+          parseInt(parts[2]),
+          node.query
+        )
         options.widelyAvailableOnDate = node.date
       } else if (availability === 'newly') {
         newlyTime = getNow(context)
