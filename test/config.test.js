@@ -309,4 +309,29 @@ test('allows up to ROOT', () => {
   equal(browserslist.findConfig(FILE), { defaults: ['ie 11', 'ie 10'] })
 })
 
+test('allows subdirectories inside ROOT whose name starts with double dots', () => {
+  let root = mkdtempSync(join(tmpdir(), 'browserslist-root-'))
+  let subdir = join(root, '..cache')
+  mkdirSync(subdir)
+  writeFileSync(join(root, '.browserslistrc'), 'ie 11\n')
+  let prevRoot = process.env.BROWSERSLIST_ROOT_PATH
+  try {
+    browserslist.clearCaches()
+    process.env.BROWSERSLIST_ROOT_PATH = root
+    equal(browserslist.findConfig(join(subdir, 'test.css')), {
+      defaults: ['ie 11']
+    })
+  } finally {
+    if (prevRoot === undefined) {
+      delete process.env.BROWSERSLIST_ROOT_PATH
+    } else {
+      process.env.BROWSERSLIST_ROOT_PATH = prevRoot
+    }
+    browserslist.clearCaches()
+    unlinkSync(join(root, '.browserslistrc'))
+    rmdirSync(subdir)
+    rmdirSync(root)
+  }
+})
+
 test.run()
